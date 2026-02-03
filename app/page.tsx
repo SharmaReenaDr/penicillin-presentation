@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { AnimatePresence, motion, Variants } from 'framer-motion';
 import ParticleBackground from './components/ParticleBackground';
 import Navigation from './components/Navigation';
@@ -12,6 +12,10 @@ import ResultsSection from './components/sections/ResultsSection';
 import ImpactSection from './components/sections/ImpactSection';
 import DiscussionSection from './components/sections/DiscussionSection';
 import AuthorsSection from './components/sections/AuthorsSection';
+import AISection from './components/AISection';
+import VideoExport from './components/VideoExport';
+import AudienceEngagement from './components/AudienceEngagement';
+import PlatformDashboard from './components/platform/PlatformDashboard';
 
 const sections = [
   { id: 'title', name: 'Title', component: TitleSection },
@@ -51,6 +55,8 @@ export default function Home() {
   const [currentSection, setCurrentSection] = useState(0);
   const [direction, setDirection] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [showAI, setShowAI] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
 
   const goToSection = useCallback((index: number) => {
     if (index === currentSection || isTransitioning) return;
@@ -129,7 +135,7 @@ export default function Home() {
   const CurrentComponent = sections[currentSection].component;
 
   return (
-    <main className="h-screen w-screen overflow-hidden bg-[#050a05] relative">
+    <main ref={mainRef} className="h-screen w-screen overflow-hidden bg-[#050a05] relative">
       <ParticleBackground />
       
       <Navigation
@@ -191,6 +197,45 @@ export default function Home() {
           </svg>
         </button>
       </div>
+
+      {/* AI Assistant Toggle Button */}
+      <motion.button
+        onClick={() => setShowAI(!showAI)}
+        className={`fixed bottom-4 right-4 z-40 p-3 rounded-full shadow-lg transition-colors ${
+          showAI 
+            ? 'bg-green-500/30 text-green-400 border border-green-500/50' 
+            : 'bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700'
+        }`}
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
+        title="AI Research Assistant"
+      >
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+        </svg>
+      </motion.button>
+
+      {/* AI Section Panel */}
+      <AnimatePresence>
+        {showAI && (
+          <AISection 
+            paperTitle="The dual benefit of a dominant mutation in Arabidopsis IRON DEFICIENCY TOLERANT1"
+            onClose={() => setShowAI(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Video Export Component */}
+      <VideoExport targetRef={mainRef} />
+
+      {/* Audience Engagement Questions */}
+      <AudienceEngagement currentSection={sections[currentSection].id} />
+
+      {/* Platform Dashboard - Paper Management */}
+      <PlatformDashboard 
+        paperTitle="The dual benefit of a dominant mutation in Arabidopsis IRON DEFICIENCY TOLERANT1"
+        paperStatus="draft"
+      />
     </main>
   );
 }
