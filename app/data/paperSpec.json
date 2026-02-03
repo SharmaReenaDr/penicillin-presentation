@@ -1,0 +1,221 @@
+{
+  "metadata": {
+    "title": "The dual benefit of a dominant mutation in Arabidopsis IRON DEFICIENCY TOLERANT1 for iron biofortification and heavy metal phytoremediation",
+    "authors": [
+      { "name": "Reena Sharma", "affiliations": ["1", "2", "3"] },
+      { "name": "Kuo-Chen Yeh", "affiliations": ["1", "2", "4"], "corresponding": true }
+    ],
+    "affiliations": {
+      "1": "Agricultural Biotechnology Research Center, Academia Sinica, Taipei, Taiwan",
+      "2": "Biotechnology Center, National Chung Hsing University, Taichung, Taiwan",
+      "3": "Molecular and Biological Agricultural Sciences, Taiwan International Graduate Program, Academia Sinica, Taipei, Taiwan",
+      "4": "Institute of Plant and Microbial Biology, Academia Sinica, Taipei, Taiwan"
+    },
+    "journal": "Plant Biotechnology Journal",
+    "year": 2020,
+    "volume": "18",
+    "issue": "5",
+    "pages": "1200-1210",
+    "doi": "10.1111/pbi.13285",
+    "pmcid": "PMC7152604",
+    "pmid": "31671241",
+    "publishedOnline": "2019-11-20",
+    "correctionNotice": {
+      "exists": true,
+      "reference": "Plant Biotechnol J. 2021 Feb 8;19(2):406",
+      "pmcLink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7868966/"
+    },
+    "keywords": ["iron deficiency", "heavy metal stress", "biofortification", "phytoremediation", "Arabidopsis", "Nicotiana tabacum"],
+    "funding": "Ministry of Science and Technology (MOST 107-2321-B-001-018) of Taiwan and Academia Sinica of Taiwan"
+  },
+  "storyline": {
+    "problem": {
+      "text": "Iron deficiency is the most prevalent micronutrient deficiency in the world, affecting over 50% of pregnant women in developing countries. Fe-deficiency anaemia affects physical and mental health, immune system, stunts growth and impairs learning capacity.",
+      "evidence": "Introduction, paragraph 1"
+    },
+    "gap": {
+      "text": "Fe food fortification often reacts with food components causing off-flavours. Previous genetic engineering approaches targeting single genes have shown limited success, with transgenic lines overexpressing IRT1 accumulating toxic heavy metals alongside iron.",
+      "evidence": "Introduction, paragraphs 2-3"
+    },
+    "approach": {
+      "text": "Forward genetics using EMS mutagenesis of a PIRT1:LUC reporter line to identify novel upstream regulators in the Fe signalling pathway. Identified the idt1 mutant with constitutive activation of Fe-deficiency response.",
+      "evidence": "Introduction, final paragraph; Results, section 1"
+    },
+    "keyResults": [
+      { "text": "The idt1 mutant accumulates 4-7 times higher Fe than wild type in roots, shoots, and seeds", "evidence": "Summary; Figure 1d,e" },
+      { "text": "The mutation (IDT1A320V) in bHLH34 causes constitutive activation of Fe regulatory pathway", "evidence": "Results; Figure 3" },
+      { "text": "idt1 exhibits the Metina phenotype: metal tolerance AND iron accumulation", "evidence": "Results; Figure 2" },
+      { "text": "The mutation works in both Arabidopsis and tobacco, suggesting cross-species applicability", "evidence": "Results; Figures 5,6" }
+    ],
+    "impact": {
+      "text": "A 3-in-1 solution: Fe-biofortification to combat iron deficiency, green manuring with Fe-laden plants, and phytoremediation of heavy metal contaminated soils. The conserved mutation site suggests applicability to agronomic crops.",
+      "evidence": "Discussion, final paragraph"
+    }
+  },
+  "figures": [
+    {
+      "id": "fig1",
+      "label": "Figure 1",
+      "title": "Screening and identification of Fe-specific EMS mutant idt1",
+      "imagePath": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/f5af/11629815/1ea745b438bd/PBI-18-1200-g006.jpg",
+      "panels": [
+        { "id": "a", "description": "Luminescence imaging using IVIS Lumina system in 7-day-old WT and idt1 grown on Fe10 transferred to Fe10 or -Fe for 2 days" },
+        { "id": "b", "description": "IRT1 protein analysis" },
+        { "id": "c", "description": "Ferric-chelate reductase (FCR) activity, n=3 (8 roots/replicate)" },
+        { "id": "d", "description": "Perl staining of embryo WT and idt1-1" },
+        { "id": "e", "description": "Fe concentration analysis of seeds, n=3 (5 mg seeds/replicate)" },
+        { "id": "f", "description": "Phenotypic analysis of 7-day-old WT and idt1 seedlings" },
+        { "id": "g", "description": "Fresh shoot weight" },
+        { "id": "h", "description": "Chlorophyll content, n=3 (eight plants/replicate)" }
+      ],
+      "keyFindings": [
+        "idt1 shows constant luminescence under Fe-sufficient conditions (unlike WT)",
+        "Constitutive IRT1 protein expression in idt1",
+        "FCR activity constitutively active in idt1-1",
+        "2.31× higher Fe accumulation in mutant seeds vs WT",
+        "Enhanced fresh shoot weight and chlorophyll under Fe deficiency"
+      ],
+      "statisticalNote": "Two-sided student t-test, *P < 0.05, **P < 0.005"
+    },
+    {
+      "id": "fig2",
+      "label": "Figure 2",
+      "title": "The idt1 exhibits the Metina phenotype",
+      "imagePath": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/f5af/11629815/7dc7f04b5dea/PBI-18-1200-g005.jpg",
+      "panels": [
+        { "id": "a", "description": "7-day-old WT and idt1-1 seedlings on Fe10 transferred to Fe50, -Fe, Zn100, Cd30, Ni20, Cu20, Co20 and Pb20 for 6 days" },
+        { "id": "b", "description": "Fresh shoot weight" },
+        { "id": "c", "description": "Chlorophyll analysis of shoots, n=3 (six plants/replicate)" },
+        { "id": "d", "description": "Metal concentration in 9-day-old seedlings" },
+        { "id": "e,f", "description": "Fe concentration in shoots and roots under various treatments" },
+        { "id": "g", "description": "Metal concentration (Zn, Cd, Ni) in shoots" }
+      ],
+      "keyFindings": [
+        "idt1-1 exhibits Metina phenotype: metal tolerance + high Fe accumulation",
+        "Elevated fresh shoot weight and chlorophyll under heavy metal stress",
+        "3-6× higher Fe accumulation under different heavy metal treatments vs WT",
+        "Tolerates 1.1-2× higher Zn, Cd, Ni in shoots than WT"
+      ],
+      "statisticalNote": "Two-sided student t-test, *P < 0.05, **P < 0.005"
+    },
+    {
+      "id": "fig3",
+      "label": "Figure 3",
+      "title": "Constitutive Fe-deficiency response in idt1-1 and IDT1A320V overexpression lines",
+      "imagePath": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/f5af/11629815/8b5960c40721/PBI-18-1200-g004.jpg",
+      "panels": [
+        { "id": "a", "description": "IRT1 protein expression in roots of WT, idt1-1 and transgenic OE lines under Fe10 condition" },
+        { "id": "b", "description": "Quantification of IRT1 protein band intensity with ImageJ" },
+        { "id": "c", "description": "qRT-PCR of Fe deficiency-induced genes under Fe10 conditions, n=3 biological repeats" }
+      ],
+      "keyFindings": [
+        "Constitutive IRT1 expression in PUB:GFP-IDT1A320V/WT lines (not in WT IDT1 OE)",
+        "IDT1A320V but not WT IDT1 overexpression activates Fe regulatory machinery",
+        "Fe-deficiency genes (IRT1, FRO2, FIT, etc.) upregulated in idt1-1"
+      ],
+      "statisticalNote": "Two-sided student t-test, *P < 0.05, **P < 0.005"
+    },
+    {
+      "id": "fig4",
+      "label": "Figure 4",
+      "title": "Overexpression of IDT1A320V in WT results in the Metina phenotype",
+      "imagePath": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/f5af/11629815/8b4e8412b6fd/PBI-18-1200-g003.jpg",
+      "panels": [
+        { "id": "a", "description": "Phenotype of WT, idt1-1 and GFP-IDT1A320V OE lines under -Fe, Fe50, Zn100, Cd10" },
+        { "id": "b", "description": "Phenotype under normal soil, alkaline soil, Fe200, Zn500, Cd50" },
+        { "id": "c", "description": "Fe content in normal or alkaline soil" },
+        { "id": "d", "description": "Seed Fe concentration in WT, idt1-1 and mutant OE line #5" },
+        { "id": "e,f,g", "description": "Fe, Cd, Zn concentration analysis" }
+      ],
+      "keyFindings": [
+        "IDT1A320V OE lines exhibit Metina phenotype in media and soil",
+        "3-6× higher Fe under normal and alkaline soil conditions",
+        "~5× higher Fe in seeds of PUB:GFP-IDT1A320V/WT",
+        "Higher accumulation of Cd and Zn than WT"
+      ],
+      "statisticalNote": "Two-sided student t-test, *P < 0.05, **P < 0.005"
+    },
+    {
+      "id": "fig5",
+      "label": "Figure 5",
+      "title": "Overexpression of IDT1A320V results in the Metina phenotype in tobacco",
+      "imagePath": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/f5af/11629815/e05fa44cbd12/PBI-18-1200-g002.jpg",
+      "panels": [
+        { "id": "a", "description": "15-day-old transgenic tobacco lines on Fe10, -Fe, Fe50, Cd30" },
+        { "id": "b", "description": "Total biomass and chlorophyll content" }
+      ],
+      "keyFindings": [
+        "IDT1A320V confers Metina phenotype in tobacco (cross-species)",
+        "Higher biomass under Fe deficiency and Cd stress",
+        "Higher chlorophyll content maintained"
+      ],
+      "statisticalNote": "Two-sided student t-test vs PUB:GFP/W38, *P < 0.05, **P < 0.005"
+    },
+    {
+      "id": "fig6",
+      "label": "Figure 6",
+      "title": "Overexpression of IDT1A320V led to the Metina phenotype in tobacco in soil",
+      "imagePath": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/f5af/11629815/4d916d16d28b/PBI-18-1200-g001.jpg",
+      "panels": [
+        { "id": "a", "description": "15-day-old transgenic tobacco in normal soil, alkaline soil, Fe500, Cd100" },
+        { "id": "b", "description": "Total biomass and chlorophyll content" },
+        { "id": "c", "description": "Fe content in shoots under normal soil" },
+        { "id": "d", "description": "Cd accumulation in shoots under Cd treatment" }
+      ],
+      "keyFindings": [
+        "Loss of sensitivity to alkaline soil and Cd toxicity in GFP:IDT1A320V lines",
+        "Higher Fe accumulation under normal soil conditions",
+        "3-4× more Cd accumulation in shoots (phytoremediation potential)"
+      ],
+      "statisticalNote": "Two-sided student t-test vs GFP, *P < 0.05, **P < 0.005"
+    }
+  ],
+  "claims": [
+    { "id": "claim1", "text": "idt1 mutant accumulates 4-7 times higher amounts of Fe than wild type in roots, shoots and seeds", "evidencePointer": "Summary; Results section 1; Figure 1d,e" },
+    { "id": "claim2", "text": "The C to T transition mutation results in substitution of alanine to valine at amino acid position 320 of bHLH34", "evidencePointer": "Summary; Results section 1" },
+    { "id": "claim3", "text": "IDT1A320V causes constitutive activation of the Fe regulatory pathway", "evidencePointer": "Results section 3; Figure 3" },
+    { "id": "claim4", "text": "Fe-regulated protein stability and nuclear localisation of bHLH34 were uncovered", "evidencePointer": "Summary; Results section 6; Figure S5, S6" },
+    { "id": "claim5", "text": "Overexpression of IDT1A320V in Arabidopsis and tobacco led to the Metina phenotype", "evidencePointer": "Results sections 4,5; Figures 4,5,6" },
+    { "id": "claim6", "text": "The mutation site (PPVA motif) is conserved among agronomic crops", "evidencePointer": "Results section 1; Figure S1" },
+    { "id": "claim7", "text": "idt1-1 tolerates 1.1-2 times higher Zn, Cd and Ni in shoots than wild type", "evidencePointer": "Results section 2; Figure 2g" },
+    { "id": "claim8", "text": "Degradation rate of IDT1 protein was lower in idt1-1 (T1/2 = 3.3 h) than WT (T1/2 = 1.2 h)", "evidencePointer": "Results section 6; Figure S6d,e" }
+  ],
+  "methodsSpotlight": [
+    { "technique": "EMS Mutagenesis Screening", "description": "30,500 M2 seeds screened under Fe10 medium for root luciferase activity using IVIS Lumina imaging system", "purpose": "Forward genetics to identify novel Fe signalling regulators" },
+    { "technique": "MutMap Genetic Mapping", "description": "Cross with L. erecta, F2 screening, Illumina HiSeq 2500 sequencing, SNP calling via SAMtools", "purpose": "Identify the causative mutation" },
+    { "technique": "ICP-OES/ICP-MS Elemental Analysis", "description": "Microwave digestion followed by Optima 5300 ICP-OES and Agilent 7800 ICP-MS", "purpose": "Quantify metal concentrations in plant tissues" },
+    { "technique": "Perl Staining with DAB Enhancement", "description": "2% HCl + 2% potassium ferrocyanide, intensified with diaminobenzidine", "purpose": "Visualize Fe distribution in embryos" },
+    { "technique": "Transgenic Overexpression", "description": "GFP/HA fusion constructs driven by UBQ10 or 35S promoters, floral dip transformation", "purpose": "Confirm mutation causality and test cross-species function" },
+    { "technique": "CHX Protein Stability Assay", "description": "Cycloheximide treatment to measure protein half-life", "purpose": "Determine IDT1A320V protein stability vs WT" }
+  ],
+  "limitations": [
+    { "text": "The regulation of Fe homeostasis may be different in monocots or other plants", "source": "Discussion" },
+    { "text": "Further investigation needed for feasibility in other target plant systems", "source": "Discussion" },
+    { "text": "Supplementary figure data (S1-S6) referenced but not fully detailed in main text", "source": "Supporting Information" }
+  ],
+  "glossary": {
+    "idt1": "iron deficiency tolerant1 - EMS mutant with constitutive Fe-deficiency response",
+    "IDT1A320V": "Mutant allele of bHLH34 with alanine to valine substitution at position 320",
+    "Metina": "Metal tolerance and iron accumulation phenotype",
+    "IRT1": "Iron-Regulated Transporter 1 - main Fe transporter in roots",
+    "FRO2": "Ferric Reduction Oxidase 2 - reduces Fe³⁺ to Fe²⁺",
+    "FIT": "Fer-like Iron deficiency-induced Transcription factor",
+    "PYE": "POPEYE - bHLH transcription factor for Fe homeostasis",
+    "bHLH34": "Basic helix-loop-helix transcription factor 34 (= IDT1)",
+    "bHLH-IVc": "Subgroup of bHLH transcription factors upstream of Fe signaling",
+    "BTS": "BRUTUS - E3 ligase regulating bHLH protein abundance",
+    "EMS": "Ethyl methanesulfonate - chemical mutagen",
+    "FCR": "Ferric-Chelate Reductase activity"
+  },
+  "verificationReport": {
+    "figureIntegrity": "All 6 main figures extracted from PMC CDN with proper resolution",
+    "labelFidelity": "All genotypes (WT, idt1-1, IDT1A320V OE lines) and tissues (roots, shoots, seeds) verified against paper",
+    "claimTraceability": "8 major claims all traced to specific figures/results sections",
+    "correctionAcknowledged": "Paper has a correction notice (Plant Biotechnol J. 2021 Feb 8;19(2):406) - linked in metadata",
+    "ambiguousItems": [
+      "Supplementary figures S1-S6 referenced but images not available in main PMC extraction",
+      "Exact numeric values for some bar charts require figure panel extraction"
+    ],
+    "noDataModification": true
+  }
+}

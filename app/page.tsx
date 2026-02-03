@@ -1,65 +1,196 @@
-import Image from "next/image";
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
+import { AnimatePresence, motion, Variants } from 'framer-motion';
+import ParticleBackground from './components/ParticleBackground';
+import Navigation from './components/Navigation';
+import TitleSection from './components/sections/TitleSection';
+import ProblemSection from './components/sections/ProblemSection';
+import ApproachSection from './components/sections/ApproachSection';
+import DiscoverySection from './components/sections/DiscoverySection';
+import ResultsSection from './components/sections/ResultsSection';
+import ImpactSection from './components/sections/ImpactSection';
+import DiscussionSection from './components/sections/DiscussionSection';
+import AuthorsSection from './components/sections/AuthorsSection';
+
+const sections = [
+  { id: 'title', name: 'Title', component: TitleSection },
+  { id: 'problem', name: 'The Problem', component: ProblemSection },
+  { id: 'approach', name: 'Approach', component: ApproachSection },
+  { id: 'discovery', name: 'Discovery', component: DiscoverySection },
+  { id: 'results', name: 'Results', component: ResultsSection },
+  { id: 'impact', name: 'Impact', component: ImpactSection },
+  { id: 'discussion', name: 'Discussion', component: DiscussionSection },
+  { id: 'authors', name: 'Authors', component: AuthorsSection },
+];
+
+const slideVariants: Variants = {
+  enter: (direction: number) => ({
+    x: direction > 0 ? '100%' : '-100%',
+    opacity: 0,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+    transition: {
+      x: { type: 'spring' as const, stiffness: 300, damping: 30 },
+      opacity: { duration: 0.3 },
+    },
+  },
+  exit: (direction: number) => ({
+    x: direction < 0 ? '100%' : '-100%',
+    opacity: 0,
+    transition: {
+      x: { type: 'spring' as const, stiffness: 300, damping: 30 },
+      opacity: { duration: 0.2 },
+    },
+  }),
+};
 
 export default function Home() {
+  const [currentSection, setCurrentSection] = useState(0);
+  const [direction, setDirection] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
+  const goToSection = useCallback((index: number) => {
+    if (index === currentSection || isTransitioning) return;
+    setIsTransitioning(true);
+    setDirection(index > currentSection ? 1 : -1);
+    setCurrentSection(index);
+    setTimeout(() => setIsTransitioning(false), 500);
+  }, [currentSection, isTransitioning]);
+
+  const goNext = useCallback(() => {
+    if (currentSection < sections.length - 1) {
+      goToSection(currentSection + 1);
+    }
+  }, [currentSection, goToSection]);
+
+  const goPrev = useCallback(() => {
+    if (currentSection > 0) {
+      goToSection(currentSection - 1);
+    }
+  }, [currentSection, goToSection]);
+
+  // Keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        goNext();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        goPrev();
+      } else if (e.key >= '1' && e.key <= '8') {
+        e.preventDefault();
+        goToSection(parseInt(e.key) - 1);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [goNext, goPrev, goToSection]);
+
+  // Touch/swipe navigation
+  useEffect(() => {
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    const handleTouchStart = (e: TouchEvent) => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      const touchEndX = e.changedTouches[0].clientX;
+      const touchEndY = e.changedTouches[0].clientY;
+      const diffX = touchStartX - touchEndX;
+      const diffY = touchStartY - touchEndY;
+
+      // Only trigger if horizontal swipe is greater than vertical
+      if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
+        if (diffX > 0) {
+          goNext();
+        } else {
+          goPrev();
+        }
+      }
+    };
+
+    window.addEventListener('touchstart', handleTouchStart);
+    window.addEventListener('touchend', handleTouchEnd);
+
+    return () => {
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchend', handleTouchEnd);
+    };
+  }, [goNext, goPrev]);
+
+  const CurrentComponent = sections[currentSection].component;
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="h-screen w-screen overflow-hidden bg-[#050a05] relative">
+      <ParticleBackground />
+      
+      <Navigation
+        currentSection={currentSection}
+        onNavigate={goToSection}
+      />
+
+      {/* Main content area */}
+      <div className="absolute inset-0 flex items-center justify-center">
+        <AnimatePresence mode="wait" custom={direction}>
+          <motion.div
+            key={currentSection}
+            custom={direction}
+            variants={slideVariants}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            className="absolute inset-0 pt-4 pb-16"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <CurrentComponent />
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      {/* Navigation arrows */}
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-8 z-20">
+        <button
+          onClick={goPrev}
+          disabled={currentSection === 0}
+          className={`p-3 rounded-full transition-all ${
+            currentSection === 0
+              ? 'bg-gray-800/30 text-gray-600 cursor-not-allowed'
+              : 'bg-green-900/30 text-green-400 hover:bg-green-800/50 border border-green-500/30'
+          }`}
+        >
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <div className="text-center">
+          <span className="text-green-400 text-sm font-medium">
+            {currentSection + 1} / {sections.length}
+          </span>
+          <p className="text-gray-500 text-xs mt-1">{sections[currentSection].name}</p>
         </div>
-      </main>
-    </div>
+
+        <button
+          onClick={goNext}
+          disabled={currentSection === sections.length - 1}
+          className={`p-3 rounded-full transition-all ${
+            currentSection === sections.length - 1
+              ? 'bg-gray-800/30 text-gray-600 cursor-not-allowed'
+              : 'bg-green-900/30 text-green-400 hover:bg-green-800/50 border border-green-500/30'
+          }`}
+        >
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </main>
   );
 }
