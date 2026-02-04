@@ -61,7 +61,19 @@ export default function Home() {
   const [direction, setDirection] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [showAI, setShowAI] = useState(false);
+  const [isVideoExport, setIsVideoExport] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
+
+  // Check for video export mode on mount
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('videoExport') === 'true') {
+        setIsVideoExport(true);
+        setAppView('presentation');
+      }
+    }
+  }, []);
 
   // Handle loading screen completion
   const handleLoadingComplete = useCallback(() => {
@@ -204,11 +216,11 @@ export default function Home() {
   if (appView === 'cta') {
     return (
       <CallToActionScreen 
-        onBackToPresentation={() => {
+        onBackToPresentation={isVideoExport ? undefined : () => {
           setAppView('presentation');
           setCurrentSection(sections.length - 1);
         }}
-        onBackToHome={handleBackToHome}
+        onBackToHome={isVideoExport ? undefined : handleBackToHome}
       />
     );
   }
@@ -218,25 +230,30 @@ export default function Home() {
     <main ref={mainRef} className="h-screen w-screen overflow-hidden bg-[#050a05] relative">
       <ParticleBackground />
       
-      <Navigation
-        currentSection={currentSection}
-        onNavigate={goToSection}
-      />
+      {/* Hide navigation in video export mode */}
+      {!isVideoExport && (
+        <Navigation
+          currentSection={currentSection}
+          onNavigate={goToSection}
+        />
+      )}
 
-      {/* Back to Home Button */}
-      <motion.button
-        onClick={handleBackToHome}
-        className="fixed top-4 left-4 z-40 px-3 py-2 bg-gray-800/80 hover:bg-gray-700/80 text-gray-300 rounded-lg border border-gray-700 text-sm flex items-center gap-2 backdrop-blur-sm"
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: 0.5 }}
-        whileHover={{ scale: 1.05 }}
-      >
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-        </svg>
-        Home
-      </motion.button>
+      {/* Back to Home Button - hidden in video export mode */}
+      {!isVideoExport && (
+        <motion.button
+          onClick={handleBackToHome}
+          className="fixed top-4 left-4 z-40 px-3 py-2 bg-gray-800/80 hover:bg-gray-700/80 text-gray-300 rounded-lg border border-gray-700 text-sm flex items-center gap-2 backdrop-blur-sm"
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.5 }}
+          whileHover={{ scale: 1.05 }}
+        >
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          Home
+        </motion.button>
+      )}
 
       {/* Main content area */}
       <div className="absolute inset-0 flex items-center justify-center">
@@ -293,22 +310,24 @@ export default function Home() {
         </button>
       </div>
 
-      {/* AI Assistant Toggle Button */}
-      <motion.button
-        onClick={() => setShowAI(!showAI)}
-        className={`fixed bottom-4 right-4 z-40 p-3 rounded-full shadow-lg transition-colors ${
-          showAI 
-            ? 'bg-green-500/30 text-green-400 border border-green-500/50' 
-            : 'bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700'
-        }`}
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.9 }}
-        title="AI Research Assistant"
-      >
-        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-        </svg>
-      </motion.button>
+      {/* AI Assistant Toggle Button - hidden in video export mode */}
+      {!isVideoExport && (
+        <motion.button
+          onClick={() => setShowAI(!showAI)}
+          className={`fixed bottom-4 right-4 z-40 p-3 rounded-full shadow-lg transition-colors ${
+            showAI 
+              ? 'bg-green-500/30 text-green-400 border border-green-500/50' 
+              : 'bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700'
+          }`}
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          title="AI Research Assistant"
+        >
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+        </motion.button>
+      )}
 
       {/* AI Section Panel */}
       <AnimatePresence>
@@ -320,14 +339,18 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      {/* Audience Engagement Questions */}
-      <AudienceEngagement currentSection={sections[currentSection].id} />
+      {/* Audience Engagement Questions - hidden in video export mode */}
+      {!isVideoExport && (
+        <AudienceEngagement currentSection={sections[currentSection].id} />
+      )}
 
-      {/* Platform Dashboard - Paper Management */}
-      <PlatformDashboard 
-        paperTitle="The dual benefit of a dominant mutation in Arabidopsis IRON DEFICIENCY TOLERANT1"
-        paperStatus="draft"
-      />
+      {/* Platform Dashboard - Paper Management - hidden in video export mode */}
+      {!isVideoExport && (
+        <PlatformDashboard 
+          paperTitle="The dual benefit of a dominant mutation in Arabidopsis IRON DEFICIENCY TOLERANT1"
+          paperStatus="draft"
+        />
+      )}
     </main>
   );
 }

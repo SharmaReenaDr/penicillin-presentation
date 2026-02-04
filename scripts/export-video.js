@@ -207,6 +207,8 @@ const fs = require('fs');
 const path = require('path');
 
 (async () => {
+  console.log('🚀 Launching browser...');
+  
   const browser = await chromium.launch({
     headless: true,
   });
@@ -221,32 +223,47 @@ const path = require('path');
 
   const page = await context.newPage();
   
-  // Navigate to the presentation (skip loading screen)
-  await page.goto('http://localhost:${CONFIG.serverPort}/?skipLoading=true', {
+  // Navigate directly to presentation mode using videoExport parameter
+  console.log('📄 Loading presentation in video export mode...');
+  await page.goto('http://localhost:${CONFIG.serverPort}/?videoExport=true', {
     waitUntil: 'networkidle',
   });
 
-  // Wait for initial render
-  await page.waitForTimeout(2000);
+  // Wait for presentation to fully load
+  await page.waitForTimeout(3000);
+  console.log('✅ Presentation loaded');
 
-  // Navigate through all sections
+  // Navigate through all 8 sections
   const sectionCount = 8;
+  console.log('🎬 Recording ' + sectionCount + ' sections...');
+  
   for (let i = 0; i < sectionCount; i++) {
-    // Wait on each section
-    await page.waitForTimeout(5000);
-    // Press right arrow to go to next section
-    await page.keyboard.press('ArrowRight');
+    console.log('  Section ' + (i + 1) + '/' + sectionCount);
+    
+    // Wait on each section for animations and content to display
+    await page.waitForTimeout(6000);
+    
+    // Press right arrow to go to next section (except on last)
+    if (i < sectionCount - 1) {
+      await page.keyboard.press('ArrowRight');
+      // Wait for slide transition animation
+      await page.waitForTimeout(800);
+    }
   }
 
-  // Wait on final section
-  await page.waitForTimeout(3000);
+  // Wait on final section (Authors)
+  await page.waitForTimeout(4000);
+  
+  // Navigate to CTA/Thank You page
+  console.log('  Moving to Thank You page...');
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(5000);
+
+  console.log('✅ Recording complete');
 
   // Close and save
   await context.close();
   await browser.close();
-
-  // The video is saved automatically by Playwright
-  console.log('Recording complete');
 })();
 `;
 

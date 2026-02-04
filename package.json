@@ -14,6 +14,11 @@
     "export:video": "node scripts/export-video.js",
     "export:video:4k": "node scripts/export-video.js --resolution 4K --desktop",
     "export:video:vertical": "node scripts/export-video.js --resolution vertical --desktop",
+    "export:penicillin": "node scripts/export-penicillin-video.js",
+    "export:penicillin:desktop": "node scripts/export-penicillin-video.js --desktop",
+    "export:penicillin:4k": "node scripts/export-penicillin-4k.js --desktop",
+    "export:penicillin:4k:nomusic": "node scripts/export-penicillin-4k.js --desktop --no-music",
+    "export:penicillin:1080p": "node scripts/export-penicillin-4k.js --desktop --1080p",
     "electron:dev": "concurrently \"pnpm dev\" \"wait-on http://localhost:3000 && electron .\"",
     "electron:build": "pnpm build && electron-builder",
     "electron:build:mac": "pnpm build && electron-builder --mac",
@@ -40,11 +45,17 @@
       "target": [
         {
           "target": "dmg",
-          "arch": ["x64", "arm64"]
+          "arch": [
+            "x64",
+            "arm64"
+          ]
         },
         {
           "target": "zip",
-          "arch": ["x64", "arm64"]
+          "arch": [
+            "x64",
+            "arm64"
+          ]
         }
       ],
       "hardenedRuntime": true,
@@ -93,6 +104,7 @@
     "electron-builder": "^24.13.3",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
+    "playwright": "^1.58.1",
     "tailwindcss": "^4",
     "typescript": "^5",
     "wait-on": "^7.2.0"
