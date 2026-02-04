@@ -13,7 +13,6 @@ import ImpactSection from './components/sections/ImpactSection';
 import DiscussionSection from './components/sections/DiscussionSection';
 import AuthorsSection from './components/sections/AuthorsSection';
 import AISection from './components/AISection';
-import VideoExport from './components/VideoExport';
 import AudienceEngagement from './components/AudienceEngagement';
 import PlatformDashboard from './components/platform/PlatformDashboard';
 import LoadingScreen from './components/LoadingScreen';
@@ -320,9 +319,6 @@ export default function Home() {
           />
         )}
       </AnimatePresence>
-
-      {/* Video Export Component */}
-      <VideoExport targetRef={mainRef} />
 
       {/* Audience Engagement Questions */}
       <AudienceEngagement currentSection={sections[currentSection].id} />

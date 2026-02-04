@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 
 interface HomePageProps {
   onStartPresentation: () => void;
-  onOpenPaper?: () => void;
+  onBrowsePapers?: () => void;
 }
 
 const FEATURES = [
@@ -54,9 +54,17 @@ const PAPERS = [
   },
 ];
 
-export default function HomePage({ onStartPresentation, onOpenPaper }: HomePageProps) {
-  const handleOpenPaper = onOpenPaper || onStartPresentation;
+export default function HomePage({ onStartPresentation, onBrowsePapers }: HomePageProps) {
+  const [showPaperBrowser, setShowPaperBrowser] = useState(false);
   const [hoveredFeature, setHoveredFeature] = useState<number | null>(null);
+
+  const handleBrowsePapers = () => {
+    if (onBrowsePapers) {
+      onBrowsePapers();
+    } else {
+      setShowPaperBrowser(true);
+    }
+  };
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -120,24 +128,15 @@ export default function HomePage({ onStartPresentation, onOpenPaper }: HomePageP
           </motion.h1>
 
           <motion.p
-            className="text-xl md:text-2xl text-gray-400 mb-4 max-w-3xl mx-auto"
+            className="text-xl md:text-2xl text-gray-400 mb-12 max-w-3xl mx-auto leading-relaxed"
             variants={itemVariants}
           >
-            Transform your research papers into{' '}
-            <span className="text-green-400">immersive visual experiences</span>
-          </motion.p>
-
-          <motion.p
-            className="text-gray-500 mb-12 max-w-2xl mx-auto"
-            variants={itemVariants}
-          >
-            Interactive presentations, AI-powered insights, collaborative reviews, 
-            and 8K video exports — all in one platform for modern scientific communication.
+            Transform research papers into clear visual narratives for modern scientific understanding.
           </motion.p>
 
           {/* CTA Buttons */}
           <motion.div
-            className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16"
+            className="flex flex-col sm:flex-row items-center justify-center gap-4"
             variants={itemVariants}
           >
             <motion.button
@@ -151,30 +150,13 @@ export default function HomePage({ onStartPresentation, onOpenPaper }: HomePageP
             </motion.button>
             
             <motion.button
-              onClick={handleOpenPaper}
+              onClick={handleBrowsePapers}
               className="px-8 py-4 bg-gray-800/50 text-gray-300 rounded-xl font-medium text-lg border border-gray-700 hover:border-green-500/50 hover:text-green-400 transition-all"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
             >
-              View Paper Details
+              Browse Research Papers
             </motion.button>
-          </motion.div>
-
-          {/* Quick stats */}
-          <motion.div
-            className="grid grid-cols-3 gap-8 max-w-lg mx-auto"
-            variants={itemVariants}
-          >
-            {[
-              { value: '6', label: 'Figures' },
-              { value: '8', label: 'Sections' },
-              { value: '12', label: 'Citations' },
-            ].map((stat) => (
-              <div key={stat.label} className="text-center">
-                <p className="text-3xl font-bold text-green-400">{stat.value}</p>
-                <p className="text-sm text-gray-500">{stat.label}</p>
-              </div>
-            ))}
           </motion.div>
         </div>
 
@@ -301,15 +283,7 @@ export default function HomePage({ onStartPresentation, onOpenPaper }: HomePageP
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                     >
-                      View Interactive Story
-                    </motion.button>
-                    <motion.button
-                      onClick={handleOpenPaper}
-                      className="px-6 py-3 bg-gray-800 text-gray-300 rounded-lg font-medium hover:bg-gray-700 transition-colors"
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                    >
-                      Read Full Paper
+                      View Presentation
                     </motion.button>
                   </div>
                 </div>
@@ -356,6 +330,83 @@ export default function HomePage({ onStartPresentation, onOpenPaper }: HomePageP
           </motion.div>
         </div>
       </section>
+
+      {/* Paper Browser Modal */}
+      <AnimatePresence>
+        {showPaperBrowser && (
+          <motion.div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setShowPaperBrowser(false)}
+          >
+            <motion.div
+              className="bg-gray-900 rounded-2xl border border-gray-800 max-w-4xl w-full mx-4 max-h-[80vh] overflow-hidden"
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className="px-6 py-4 border-b border-gray-800 flex items-center justify-between">
+                <h2 className="text-xl font-semibold text-gray-100">Research Papers</h2>
+                <button
+                  onClick={() => setShowPaperBrowser(false)}
+                  className="p-2 text-gray-400 hover:text-gray-200 rounded-lg hover:bg-gray-800 transition-colors"
+                >
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              {/* Paper List */}
+              <div className="p-6 overflow-y-auto max-h-[60vh]">
+                <div className="space-y-4">
+                  {PAPERS.map((paper) => (
+                    <motion.div
+                      key={paper.id}
+                      className="bg-gray-800/50 rounded-xl p-4 border border-gray-700 hover:border-green-500/30 cursor-pointer transition-all"
+                      whileHover={{ scale: 1.01 }}
+                      onClick={() => {
+                        setShowPaperBrowser(false);
+                        onStartPresentation();
+                      }}
+                    >
+                      <div className="flex gap-4">
+                        <div className="w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 relative">
+                          <Image
+                            src={paper.thumbnail}
+                            alt={paper.title}
+                            fill
+                            className="object-cover"
+                          />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h3 className="text-gray-100 font-medium mb-1 line-clamp-2">{paper.title}</h3>
+                          <p className="text-gray-400 text-sm">{paper.authors}</p>
+                          <p className="text-gray-500 text-xs mt-1">{paper.journal} • {paper.year}</p>
+                        </div>
+                        <div className="flex-shrink-0 self-center">
+                          <svg className="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                          </svg>
+                        </div>
+                      </div>
+                    </motion.div>
+                  ))}
+
+                  {/* Coming Soon Placeholder */}
+                  <div className="bg-gray-800/30 rounded-xl p-6 border border-dashed border-gray-700 text-center">
+                    <p className="text-gray-500 text-sm">More papers coming soon</p>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

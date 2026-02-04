@@ -26,6 +26,9 @@
 # Electron build output
 /dist
 
+# Video exports
+/exports
+
 # misc
 .DS_Store
 *.pem
