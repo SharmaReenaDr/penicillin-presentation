@@ -10,6 +10,13 @@ interface VideoExportProps {
 }
 
 type ExportStatus = 'idle' | 'preparing' | 'recording' | 'processing' | 'complete' | 'error';
+type QualityPreset = '1080p' | '4K' | '8K';
+
+const QUALITY_PRESETS: Record<QualityPreset, { width: number; height: number; bitrate: number; label: string }> = {
+  '1080p': { width: 1920, height: 1080, bitrate: 8000000, label: 'Full HD (1080p)' },
+  '4K': { width: 3840, height: 2160, bitrate: 35000000, label: '4K Ultra HD' },
+  '8K': { width: 7680, height: 4320, bitrate: 100000000, label: '8K Cinema Quality' },
+};
 
 export default function VideoExport({ targetRef, onExportStart, onExportEnd }: VideoExportProps) {
   const [status, setStatus] = useState<ExportStatus>('idle');
@@ -17,6 +24,8 @@ export default function VideoExport({ targetRef, onExportStart, onExportEnd }: V
   const [showPanel, setShowPanel] = useState(false);
   const [recordedBlob, setRecordedBlob] = useState<Blob | null>(null);
   const [duration, setDuration] = useState(0);
+  const [selectedQuality, setSelectedQuality] = useState<QualityPreset>('4K');
+  const [frameRate, setFrameRate] = useState<30 | 60>(60);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const startTimeRef = useRef<number>(0);
@@ -32,19 +41,39 @@ export default function VideoExport({ targetRef, onExportStart, onExportEnd }: V
       setStatus('preparing');
       onExportStart?.();
 
-      // Request screen capture
+      const quality = QUALITY_PRESETS[selectedQuality];
+      
+      // Request screen capture with high quality settings
       const stream = await navigator.mediaDevices.getDisplayMedia({
         video: {
           displaySurface: 'browser',
-          frameRate: { ideal: 30, max: 60 },
+          // Request maximum available resolution for 8K capability
+          width: { ideal: quality.width, max: 7680 },
+          height: { ideal: quality.height, max: 4320 },
+          frameRate: { ideal: frameRate, max: 60 },
         },
         audio: false,
+        // @ts-ignore - preferCurrentTab is supported in modern browsers
+        preferCurrentTab: true,
       });
 
-      // Set up MediaRecorder
+      // Check actual captured resolution
+      const videoTrack = stream.getVideoTracks()[0];
+      const settings = videoTrack.getSettings();
+      console.log(`Recording at: ${settings.width}x${settings.height} @ ${settings.frameRate}fps`);
+
+      // Determine best codec for quality
+      let mimeType = 'video/webm;codecs=vp9';
+      if (MediaRecorder.isTypeSupported('video/webm;codecs=av1')) {
+        mimeType = 'video/webm;codecs=av1'; // AV1 offers best quality for 8K
+      } else if (MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')) {
+        mimeType = 'video/webm;codecs=vp9,opus';
+      }
+
+      // Set up MediaRecorder with high bitrate for quality
       const mediaRecorder = new MediaRecorder(stream, {
-        mimeType: 'video/webm;codecs=vp9',
-        videoBitsPerSecond: 2500000,
+        mimeType,
+        videoBitsPerSecond: quality.bitrate,
       });
 
       chunksRef.current = [];
@@ -57,7 +86,7 @@ export default function VideoExport({ targetRef, onExportStart, onExportEnd }: V
 
       mediaRecorder.onstop = () => {
         setStatus('processing');
-        const blob = new Blob(chunksRef.current, { type: 'video/webm' });
+        const blob = new Blob(chunksRef.current, { type: mimeType.split(';')[0] });
         setRecordedBlob(blob);
         setStatus('complete');
         onExportEnd?.();
@@ -94,7 +123,7 @@ export default function VideoExport({ targetRef, onExportStart, onExportEnd }: V
       setStatus('error');
       onExportEnd?.();
     }
-  }, [targetRef, onExportStart, onExportEnd]);
+  }, [targetRef, onExportStart, onExportEnd, selectedQuality, frameRate]);
 
   const stopRecording = useCallback(() => {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
@@ -191,19 +220,86 @@ export default function VideoExport({ targetRef, onExportStart, onExportEnd }: V
               {status === 'idle' && (
                 <div className="space-y-4">
                   <p className="text-sm text-gray-400">
-                    Record your screen to create a video presentation of this paper walkthrough.
+                    Record your screen in stunning quality up to 8K resolution.
                   </p>
+                  
+                  {/* Quality Selection */}
+                  <div className="space-y-2">
+                    <label className="text-xs font-medium text-gray-400 uppercase tracking-wide">Quality</label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {(Object.keys(QUALITY_PRESETS) as QualityPreset[]).map((preset) => (
+                        <button
+                          key={preset}
+                          onClick={() => setSelectedQuality(preset)}
+                          className={`px-3 py-2 text-xs font-medium rounded-lg transition-all ${
+                            selectedQuality === preset
+                              ? preset === '8K'
+                                ? 'bg-gradient-to-r from-purple-500/30 to-pink-500/30 text-purple-300 border border-purple-500/50 shadow-lg shadow-purple-500/20'
+                                : 'bg-green-500/20 text-green-400 border border-green-500/50'
+                              : 'bg-gray-800 text-gray-400 border border-gray-700 hover:border-gray-600'
+                          }`}
+                        >
+                          {preset}
+                          {preset === '8K' && selectedQuality === '8K' && (
+                            <span className="block text-[10px] text-purple-400 mt-0.5">Cinema</span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-xs text-gray-500">
+                      {QUALITY_PRESETS[selectedQuality].label} • {QUALITY_PRESETS[selectedQuality].width}×{QUALITY_PRESETS[selectedQuality].height}
+                    </p>
+                  </div>
+
+                  {/* Frame Rate Selection */}
+                  <div className="space-y-2">
+                    <label className="text-xs font-medium text-gray-400 uppercase tracking-wide">Frame Rate</label>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => setFrameRate(30)}
+                        className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg transition-all ${
+                          frameRate === 30
+                            ? 'bg-green-500/20 text-green-400 border border-green-500/50'
+                            : 'bg-gray-800 text-gray-400 border border-gray-700 hover:border-gray-600'
+                        }`}
+                      >
+                        30 FPS
+                      </button>
+                      <button
+                        onClick={() => setFrameRate(60)}
+                        className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg transition-all ${
+                          frameRate === 60
+                            ? 'bg-green-500/20 text-green-400 border border-green-500/50'
+                            : 'bg-gray-800 text-gray-400 border border-gray-700 hover:border-gray-600'
+                        }`}
+                      >
+                        60 FPS
+                        <span className="block text-[10px] text-gray-500">Smooth</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {selectedQuality === '8K' && (
+                    <div className="bg-purple-500/10 border border-purple-500/20 rounded-lg p-3 text-xs">
+                      <p className="text-purple-300">⚡ <strong>8K Mode:</strong> Requires a 4K+ display and powerful GPU. File sizes will be significantly larger.</p>
+                    </div>
+                  )}
+                  
                   <div className="bg-gray-800/50 rounded-lg p-3 text-xs text-gray-500">
                     <p>💡 <strong>Tip:</strong> Navigate through sections during recording to create an engaging presentation.</p>
                   </div>
                   <button
                     onClick={startRecording}
-                    className="w-full py-2.5 bg-green-500/20 text-green-400 rounded-lg font-medium hover:bg-green-500/30 transition-colors flex items-center justify-center gap-2"
+                    className={`w-full py-2.5 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${
+                      selectedQuality === '8K'
+                        ? 'bg-gradient-to-r from-purple-500/20 to-pink-500/20 text-purple-300 hover:from-purple-500/30 hover:to-pink-500/30 border border-purple-500/30'
+                        : 'bg-green-500/20 text-green-400 hover:bg-green-500/30'
+                    }`}
                   >
                     <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                       <circle cx="10" cy="10" r="6" />
                     </svg>
-                    Start Recording
+                    Start {selectedQuality} Recording
                   </button>
                 </div>
               )}
@@ -224,7 +320,9 @@ export default function VideoExport({ targetRef, onExportStart, onExportEnd }: V
                   </div>
                   <div className="text-center">
                     <p className="text-sm text-gray-400">Recording in progress...</p>
-                    <p className="text-xs text-gray-500 mt-1">Navigate through sections to create your presentation</p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      {selectedQuality} @ {frameRate}fps • Navigate through sections
+                    </p>
                   </div>
                   <button
                     onClick={stopRecording}

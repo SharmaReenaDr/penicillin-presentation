@@ -16,6 +16,11 @@ import AISection from './components/AISection';
 import VideoExport from './components/VideoExport';
 import AudienceEngagement from './components/AudienceEngagement';
 import PlatformDashboard from './components/platform/PlatformDashboard';
+import LoadingScreen from './components/LoadingScreen';
+import HomePage from './components/HomePage';
+import CallToActionScreen from './components/CallToActionScreen';
+
+type AppView = 'loading' | 'home' | 'presentation' | 'cta';
 
 const sections = [
   { id: 'title', name: 'Title', component: TitleSection },
@@ -52,11 +57,33 @@ const slideVariants: Variants = {
 };
 
 export default function Home() {
+  const [appView, setAppView] = useState<AppView>('loading');
   const [currentSection, setCurrentSection] = useState(0);
   const [direction, setDirection] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [showAI, setShowAI] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
+
+  // Handle loading screen completion
+  const handleLoadingComplete = useCallback(() => {
+    setAppView('home');
+  }, []);
+
+  // Handle starting the presentation from home
+  const handleStartPresentation = useCallback(() => {
+    setAppView('presentation');
+    setCurrentSection(0);
+  }, []);
+
+  // Handle going back to home
+  const handleBackToHome = useCallback(() => {
+    setAppView('home');
+  }, []);
+
+  // Handle showing CTA at end
+  const handleShowCTA = useCallback(() => {
+    setAppView('cta');
+  }, []);
 
   const goToSection = useCallback((index: number) => {
     if (index === currentSection || isTransitioning) return;
@@ -69,8 +96,11 @@ export default function Home() {
   const goNext = useCallback(() => {
     if (currentSection < sections.length - 1) {
       goToSection(currentSection + 1);
+    } else {
+      // At the end of presentation, show CTA
+      handleShowCTA();
     }
-  }, [currentSection, goToSection]);
+  }, [currentSection, goToSection, handleShowCTA]);
 
   const goPrev = useCallback(() => {
     if (currentSection > 0) {
@@ -81,6 +111,22 @@ export default function Home() {
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Only handle navigation in presentation mode
+      if (appView !== 'presentation') {
+        // Allow Enter or Space to start from home
+        if (appView === 'home' && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          handleStartPresentation();
+        }
+        // Allow Escape to go back from CTA
+        if (appView === 'cta' && e.key === 'Escape') {
+          e.preventDefault();
+          setAppView('presentation');
+          setCurrentSection(sections.length - 1);
+        }
+        return;
+      }
+
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         e.preventDefault();
         goNext();
@@ -90,15 +136,26 @@ export default function Home() {
       } else if (e.key >= '1' && e.key <= '8') {
         e.preventDefault();
         goToSection(parseInt(e.key) - 1);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        handleBackToHome();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        goToSection(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        goToSection(sections.length - 1);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [goNext, goPrev, goToSection]);
+  }, [goNext, goPrev, goToSection, appView, handleStartPresentation, handleBackToHome]);
 
-  // Touch/swipe navigation
+  // Touch/swipe navigation (only in presentation mode)
   useEffect(() => {
+    if (appView !== 'presentation') return;
+
     let touchStartX = 0;
     let touchStartY = 0;
 
@@ -130,10 +187,34 @@ export default function Home() {
       window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('touchend', handleTouchEnd);
     };
-  }, [goNext, goPrev]);
+  }, [goNext, goPrev, appView]);
 
   const CurrentComponent = sections[currentSection].component;
 
+  // Loading Screen
+  if (appView === 'loading') {
+    return <LoadingScreen onComplete={handleLoadingComplete} />;
+  }
+
+  // Home Page
+  if (appView === 'home') {
+    return <HomePage onStartPresentation={handleStartPresentation} />;
+  }
+
+  // Call to Action Screen
+  if (appView === 'cta') {
+    return (
+      <CallToActionScreen 
+        onBackToPresentation={() => {
+          setAppView('presentation');
+          setCurrentSection(sections.length - 1);
+        }}
+        onBackToHome={handleBackToHome}
+      />
+    );
+  }
+
+  // Presentation View
   return (
     <main ref={mainRef} className="h-screen w-screen overflow-hidden bg-[#050a05] relative">
       <ParticleBackground />
@@ -142,6 +223,21 @@ export default function Home() {
         currentSection={currentSection}
         onNavigate={goToSection}
       />
+
+      {/* Back to Home Button */}
+      <motion.button
+        onClick={handleBackToHome}
+        className="fixed top-4 left-4 z-40 px-3 py-2 bg-gray-800/80 hover:bg-gray-700/80 text-gray-300 rounded-lg border border-gray-700 text-sm flex items-center gap-2 backdrop-blur-sm"
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: 0.5 }}
+        whileHover={{ scale: 1.05 }}
+      >
+        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        Home
+      </motion.button>
 
       {/* Main content area */}
       <div className="absolute inset-0 flex items-center justify-center">
@@ -185,12 +281,12 @@ export default function Home() {
 
         <button
           onClick={goNext}
-          disabled={currentSection === sections.length - 1}
           className={`p-3 rounded-full transition-all ${
             currentSection === sections.length - 1
-              ? 'bg-gray-800/30 text-gray-600 cursor-not-allowed'
+              ? 'bg-gradient-to-r from-purple-500/30 to-pink-500/30 text-purple-300 hover:from-purple-500/50 hover:to-pink-500/50 border border-purple-500/30'
               : 'bg-green-900/30 text-green-400 hover:bg-green-800/50 border border-green-500/30'
           }`}
+          title={currentSection === sections.length - 1 ? 'Finish Presentation' : 'Next Section'}
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
