@@ -1,0 +1,22 @@
+{
+  "CFBundleName": "Scientific Webflow",
+  "CFBundleDisplayName": "Scientific Webflow",
+  "CFBundleIdentifier": "com.scientificwebflow.app",
+  "CFBundleVersion": "1.0.0",
+  "CFBundleShortVersionString": "1.0.0",
+  "CFBundleExecutable": "Scientific Webflow",
+  "CFBundleIconFile": "icon.icns",
+  "LSMinimumSystemVersion": "10.13.0",
+  "NSHighResolutionCapable": true,
+  "NSSupportsAutomaticGraphicsSwitching": true,
+  "LSUIElement": false,
+  "CFBundleDocumentTypes": [
+    {
+      "CFBundleTypeName": "Paper Specification",
+      "CFBundleTypeRole": "Editor",
+      "LSHandlerRank": "Owner",
+      "LSItemContentTypes": ["public.json"],
+      "CFBundleTypeExtensions": ["json"]
+    }
+  ]
+}

@@ -17,8 +17,14 @@
 /.next/
 /out/
 
-# production
-/build
+# production - but keep build config files
+/build/*
+!/build/entitlements.mac.plist
+!/build/Info.plist
+!/build/README.md
+
+# Electron build output
+/dist
 
 # misc
 .DS_Store
